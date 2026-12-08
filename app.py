@@ -14,7 +14,7 @@ app.secret_key = os.environ.get('SECRET_KEY', 'united-voices-demo-secret')
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
 
 # New demo port. Change only this number if another local app is using it.
-PORT = 8091
+PORT = 5000
 
 ROLES = {'citizen', 'industry', 'university', 'government'}
 LANGUAGES = ['English', 'Hindi', 'Nagpuri', 'Santhali', 'Mundari', 'Kurukh', 'Ho', 'Khortha']
