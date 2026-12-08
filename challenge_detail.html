@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}Challenge Details{% endblock %}
+{% block content %}
+<style>
+.uv-challenge{color:#e7f5f5}.uv-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:24px}.uv-code{color:#77e8df;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.uv-head h1{font-size:36px;line-height:1.1;margin:8px 0}.uv-muted{color:#b5d0d1;line-height:1.6}.uv-status{padding:9px 14px;border-radius:999px;background:rgba(24,200,196,.12);border:1px solid rgba(128,223,222,.25);color:#77e8df;white-space:nowrap;font-size:13px}.uv-stages{display:grid;grid-template-columns:repeat(14,minmax(60px,1fr));gap:5px;margin:0 0 22px}.uv-stage{padding:9px 4px;text-align:center;border:1px solid rgba(128,223,222,.18);border-radius:9px;color:#789596;font-size:9px;background:rgba(3,33,38,.45)}.uv-stage b{display:block;font-size:12px;margin-bottom:3px}.uv-stage.on{color:#77e8df;background:rgba(24,200,196,.1)}.uv-stage.now{border-color:#18c8c4;box-shadow:0 0 0 1px rgba(24,200,196,.18)}.uv-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.uv-card{background:rgba(3,33,38,.84);border:1px solid rgba(128,223,222,.18);border-radius:18px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,.22);margin-bottom:18px}.uv-card h2{margin:0 0 16px;font-size:21px}.uv-card h3{margin:18px 0 10px;font-size:16px}.uv-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.uv-metric{padding:13px;border:1px solid rgba(128,223,222,.18);border-radius:12px;background:rgba(255,255,255,.025)}.uv-metric span{display:block;color:#b5d0d1;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.uv-metric b{display:block;margin-top:6px}.uv-notice{padding:13px;border-radius:12px;background:rgba(24,200,196,.08);border:1px solid rgba(128,223,222,.18);margin:12px 0;color:#cceeee;line-height:1.5}.uv-form{display:grid;gap:13px;border-top:1px solid rgba(128,223,222,.18);padding-top:17px;margin-top:17px}.uv-form label{display:grid;gap:7px;font-size:13px;font-weight:700;color:#d8eeee}.uv-form input,.uv-form textarea,.uv-form select{width:100%;background:rgba(2,25,29,.8);border:1px solid rgba(128,223,222,.22);border-radius:11px;color:#e7f5f5;padding:11px 12px;font:inherit}.uv-two{display:grid;grid-template-columns:1fr 1fr;gap:13px}.uv-buttons{display:flex;gap:9px;flex-wrap:wrap}.uv-btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer}.uv-green{background:#39d5a1;color:#052c25}.uv-red{background:#ff7d83;color:#3b0b0e}.uv-blue{background:#18c8c4;color:#02272a}.uv-gray{background:#31545a;color:#fff}.uv-proposal{padding:15px;border:1px solid rgba(128,223,222,.18);border-radius:13px;background:rgba(0,0,0,.13);line-height:1.6}.uv-proposal p{color:#b5d0d1}.uv-attachment{display:block;color:#77e8df;margin:7px 0}.uv-empty{color:#b5d0d1;padding:15px 0}.uv-milestone{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid rgba(128,223,222,.15)}
+@media(max-width:1000px){.uv-stages{grid-template-columns:repeat(7,1fr)}.uv-grid{grid-template-columns:1fr}}@media(max-width:600px){.uv-head{display:block}.uv-status{display:inline-block;margin-top:10px}.uv-stages{grid-template-columns:repeat(4,1fr)}.uv-metrics,.uv-two{grid-template-columns:1fr}.uv-card{padding:16px}}
+</style>
+
+<div class="uv-challenge">
+  <div class="uv-head">
+    <div>
+      <div class="uv-code">{{ c['challenge_code'] }}</div>
+      <h1>{{ c['title'] }}</h1>
+      <div class="uv-muted">{{ c['description'] }}</div>
+    </div>
+    <div class="uv-status">{{ c['status'] }}</div>
+  </div>
+
+  {% set stage_map = {
+    'Submitted - AI Analysed':1,
+    'Invalid - Returned':2,
+    'Validated - Awaiting University Selection':3,
+    'University Assigned':4,
+    'Team Formed':5,
+    'Industry Review':6,
+    'Solution Proposal Submitted':6,
+    'Industry Agreed':7,
+    'Government Review':8,
+    'Revision Requested':8,
+    'Funding Rejected':8,
+    'Funding Approved':8,
+    'Prototype Development':9,
+    'Testing & Validation':10,
+    'Testing Completed':10,
+    'Pilot On Hold':11,
+    'Pilot Approved':11,
+    'Scale-up':12,
+    'Final Implementation':13,
+    'Implemented & Closed':14
+  } %}
+  {% set current_stage = stage_map.get(c['status'],1) %}
+  {% set stage_names = ['Problem','AI Analysis','Government Validation','University Assigned','Team Formed','Proposal','Industry Agreement','Government Funding','Prototype','Testing','Pilot','Scale-up','Final Implementation','Completed'] %}
+  <div class="uv-stages">
+    {% for s in stage_names %}
+      <div class="uv-stage {% if loop.index <= current_stage %}on{% endif %} {% if loop.index == current_stage %}now{% endif %}"><b>{{ loop.index }}</b>{{ s }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="uv-grid">
+    <div>
+      <section class="uv-card">
+        <h2>Challenge Intelligence</h2>
+        <div class="uv-metrics">
+          <div class="uv-metric"><span>Category</span><b>{{ c['category'] or '—' }}</b></div>
+          <div class="uv-metric"><span>Priority</span><b>{{ c['priority'] or '—' }}</b></div>
+          <div class="uv-metric"><span>Location</span><b>{{ c['location_text'] or 'GPS selected' }}</b></div>
+          <div class="uv-metric"><span>University</span><b>{{ c['university_org'] or c['university_name'] or 'Not selected' }}</b></div>
+        </div>
+        {% if c['latitude'] and c['longitude'] %}<p class="uv-muted">GPS: {{ c['latitude'] }}, {{ c['longitude'] }}</p>{% endif %}
+        {% if c['validation_reason'] %}<div class="uv-notice"><b>Validation reason:</b> {{ c['validation_reason'] }}</div>{% endif %}
+        {% if attachments %}
+          <h3>Evidence</h3>
+          {% for a in attachments %}<a class="uv-attachment" href="{{ url_for('static',filename='uploads/'+a['stored_name']) }}" target="_blank">📎 {{ a['original_name'] }}</a>{% endfor %}
+        {% endif %}
+      </section>
+
+      {% if team %}
+      <section class="uv-card">
+        <h2>Project Team</h2>
+        <p><b>Mentor:</b> {{ team['mentor_name'] }}</p>
+        <p><b>Students:</b> {{ team['student_names'] }}</p>
+      </section>
+      {% endif %}
+    </div>
+
+    <div>
+      {% if current_user and current_user['role']=='government' %}
+      <section class="uv-card">
+        <h2>Government Control</h2>
+
+        {% if c['status'] in ['Submitted - AI Analysed','Invalid - Returned'] %}
+        <div class="uv-notice">Review the submitted problem and validate it before university assignment.</div>
+        <form method="post" action="{{ url_for('validate_challenge',challenge_id=c['id']) }}" class="uv-form">
+          <div class="uv-buttons"><button name="decision" value="valid" class="uv-btn uv-green">✓ Validate Problem</button><button name="decision" value="invalid" class="uv-btn uv-red">✕ Return as Invalid</button></div>
+          <label>Reason<textarea name="reason" rows="3" placeholder="Required when returning as invalid"></textarea></label>
+        </form>
+
+        {% elif c['status']=='Validated - Awaiting University Selection' %}
+        <div class="uv-notice">✓ Problem is valid. Select a university to continue.</div>
+        <form method="post" action="{{ url_for('assign_university',challenge_id=c['id']) }}" class="uv-form">
+          {% for u in recommended_universities %}
+          <label><input type="radio" name="university_id" value="{{ u['id'] }}" required> {{ u['organization'] or u['name'] }}</label>
+          {% endfor %}
+          <label>University name<input name="university_name" placeholder="Type university / organisation name"></label>
+          <button class="uv-btn uv-blue">Assign University →</button>
+        </form>
+
+        {% elif c['status']=='Industry Agreed' %}
+        <div class="uv-notice">✓ Industry agreement has been recorded. Government can now review the proposal and make the funding decision.</div>
+
+        {% elif c['status']=='Government Review' %}
+        <div class="uv-notice">✓ University + Industry agreement received. Government funding controls are available below.</div>
+
+        {% elif c['status']=='Funding Approved' %}
+        <div class="uv-notice">✓ Funding approved. University can start prototype development.</div>
+        {% elif c['status']=='Prototype Development' %}
+        <div class="uv-notice">Prototype development is in progress.</div>
+        {% elif c['status']=='Testing & Validation' %}
+        <div class="uv-notice">✓ Testing & validation is ready for Government review.</div>
+        {% elif c['status']=='Pilot Approved' %}
+        <div class="uv-notice">✓ Pilot approved. The next step is scale-up.</div>
+        {% elif c['status']=='Scale-up' %}
+        <div class="uv-notice">✓ Scale-up is in progress. Complete final implementation when deployment is finished.</div>
+        {% endif %}
+
+        {% if proposal and c['status'] in ['Industry Agreed','Government Review','Revision Requested','Funding Rejected'] %}
+        <form method="post" action="{{ url_for('funding_decision',challenge_id=c['id']) }}" class="uv-form">
+          <h3>💰 Government Evaluation & Funding</h3>
+          <div class="uv-proposal">
+            <b>{{ proposal['title'] }}</b>
+            <p>{{ proposal['solution'] }}</p>
+            <p><b>Requested Budget:</b> ₹{{ '%.2f'|format(proposal['budget']) }} &nbsp; | &nbsp; <b>Duration:</b> {{ proposal['duration_months'] }} months</p>
+            <p><b>Expected Impact:</b> {{ proposal['expected_impact'] }}</p>
+          </div>
+          <div class="uv-two">
+            <label>Approved Funding Amount (₹)<input type="number" name="approved_amount" min="0" step="0.01" value="{{ proposal['budget'] }}" required></label>
+            <label>Government Note<textarea name="note" rows="3" placeholder="Approval / revision / rejection note"></textarea></label>
+          </div>
+          <div class="uv-buttons">
+            <button type="submit" name="decision" value="approve" class="uv-btn uv-green">✓ Approve Funding</button>
+            <button type="submit" name="decision" value="revise" class="uv-btn uv-gray">↻ Request Revision</button>
+            <button type="submit" name="decision" value="reject" class="uv-btn uv-red">✕ Reject Funding</button>
+          </div>
+        </form>
+        {% endif %}
+
+        {% if c['status'] in ['Testing & Validation','Pilot Approved','Pilot On Hold'] %}
+        <form method="post" action="{{ url_for('pilot_decision',challenge_id=c['id']) }}" class="uv-form">
+          <h3>Government Pilot Approval</h3>
+          <label>Note<textarea name="note" rows="2" placeholder="Testing observations / pilot note"></textarea></label>
+          <div class="uv-buttons"><button name="decision" value="approve" class="uv-btn uv-green">Approve Pilot</button><button name="decision" value="hold" class="uv-btn uv-gray">Put On Hold</button></div>
+        </form>
+        {% endif %}
+
+        {% if c['status']=='Pilot Approved' %}
+        <form method="post" action="{{ url_for('scale_up',challenge_id=c['id']) }}" class="uv-form"><h3>Scale-up</h3><label>Scale-up note<textarea name="note" rows="2"></textarea></label><button class="uv-btn uv-blue">Start Scale-up →</button></form>
+        {% endif %}
+
+        {% if c['status']=='Scale-up' %}
+        <form method="post" action="{{ url_for('close_project',challenge_id=c['id']) }}" class="uv-form"><h3>Final Implementation</h3><button class="uv-btn uv-green">✓ Mark Implemented & Close</button></form>
+        {% endif %}
+      </section>
+      {% endif %}
+
+      {% if current_user and current_user['role']=='university' and c['university_id']==current_user['id'] %}
+      <section class="uv-card">
+        <h2>University Workspace</h2>
+        {% if not team %}
+        <form method="post" action="{{ url_for('create_team',challenge_id=c['id']) }}" class="uv-form"><h3>Team Formation</h3><label>Faculty mentor<input name="mentor_name" required></label><label>Student team<input name="student_names" required></label><button class="uv-btn uv-blue">Create Team →</button></form>
+        {% endif %}
+        <form method="post" action="{{ url_for('create_proposal',challenge_id=c['id']) }}" class="uv-form">
+          <h3>Solution Proposal → Industry</h3>
+          <label>Solution title<input name="title" required value="{{ proposal['title'] if proposal else '' }}"></label>
+          <label>Solution description<textarea name="solution" rows="5" required>{{ proposal['solution'] if proposal else '' }}</textarea></label>
+          <div class="uv-two"><label>Estimated budget (₹)<input name="budget" type="number" min="0" step="0.01" required value="{{ proposal['budget'] if proposal else '' }}"></label><label>Duration (months)<input name="duration_months" type="number" min="1" required value="{{ proposal['duration_months'] if proposal else 1 }}"></label></div>
+          <label>Expected impact<textarea name="expected_impact" rows="3" required>{{ proposal['expected_impact'] if proposal else '' }}</textarea></label>
+          <button class="uv-btn uv-blue">Send to Industries →</button>
+        </form>
+        {% if collaborations|selectattr('status','equalto','Agreed')|list %}<form method="post" action="{{ url_for('confirm_industry',challenge_id=c['id']) }}" class="uv-form"><h3>Industry Agreement</h3><div class="uv-notice">An industry has agreed. Confirm the agreement to send the joint proposal to Government.</div><button class="uv-btn uv-green">Confirm Agreement → Government</button></form>{% endif %}
+        {% if c['status'] in ['Funding Approved','Prototype Development','Testing & Validation'] %}<form method="post" action="{{ url_for('add_milestone',challenge_id=c['id']) }}" class="uv-form"><h3>Prototype Milestone</h3><label>Milestone title<input name="title" required></label><label>Description<textarea name="description" rows="2"></textarea></label><label>Due date<input type="date" name="due_date"></label><button class="uv-btn uv-gray">Add Milestone</button></form>{% endif %}
+        {% if milestones %}{% for m in milestones %}<div class="uv-milestone"><div><b>{{ m['title'] }}</b><p class="uv-muted">{{ m['description'] }}</p></div><form method="post" action="{{ url_for('milestone_status',challenge_id=c['id'],milestone_id=m['id']) }}"><select name="status" onchange="this.form.submit()">{% for s in ['Pending','In Progress','Completed'] %}<option {% if m['status']==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></form></div>{% endfor %}{% endif %}
+      </section>
+      {% endif %}
+
+      {% if current_user and current_user['role']=='industry' %}
+      <section class="uv-card"><h2>Industry Discussion & Collaboration</h2>{% if proposal %}<div class="uv-proposal"><b>{{ proposal['title'] }}</b><p>{{ proposal['solution'] }}</p><p><b>Budget:</b> ₹{{ '%.2f'|format(proposal['budget']) }}</p></div><form method="post" action="{{ url_for('collaborate',challenge_id=c['id']) }}" class="uv-form"><label>How can your organisation support this solution?<textarea name="contribution" rows="5" required></textarea></label><div class="uv-buttons"><button name="decision" value="agree" class="uv-btn uv-green">✓ Agree to Collaborate</button><button name="decision" value="request" class="uv-btn uv-gray">Start / Update Discussion</button></div></form>{% else %}<div class="uv-empty">No university proposal has been submitted yet.</div>{% endif %}</section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
