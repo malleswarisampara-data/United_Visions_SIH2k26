@@ -5,16 +5,19 @@ from flask import Flask, render_template, request, redirect, url_for, session, j
 from werkzeug.utils import secure_filename
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, 'portal.db')
-UPLOAD_DIR = os.path.join(BASE_DIR, 'static', 'uploads')
+DATA_DIR = os.environ.get('DATA_DIR', os.path.join(BASE_DIR, 'data'))
+os.makedirs(DATA_DIR, exist_ok=True)
+DB_PATH = os.environ.get('DB_PATH', os.path.join(DATA_DIR, 'portal.db'))
+UPLOAD_DIR = os.environ.get('UPLOAD_DIR', os.path.join(BASE_DIR, 'static', 'uploads'))
+os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'united-voices-demo-secret')
+app.secret_key = os.environ.get('SECRET_KEY', 'CHANGE-ME-before-public-demo-use-a-long-random-secret')
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
 
-# New demo port. Change only this number if another local app is using it.
-PORT = 5000
+# Hosting platforms provide PORT; SnapDeploy is configured to use 1024.
+PORT = int(os.environ.get('PORT', '1024'))
 
 ROLES = {'citizen', 'industry', 'university', 'government'}
 LANGUAGES = ['English', 'Hindi', 'Nagpuri', 'Santhali', 'Mundari', 'Kurukh', 'Ho', 'Khortha']
@@ -722,4 +725,4 @@ def stats():
 if __name__ == '__main__':
     init_db()
     print(f'\nUnited Voices running at: http://127.0.0.1:{PORT}\nDemo OTP: 123456\n')
-    app.run(host='127.0.0.1', port=PORT, debug=True)
+    app.run(host='0.0.0.0', port=PORT, debug=False)
