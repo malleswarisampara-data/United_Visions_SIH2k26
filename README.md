@@ -19,9 +19,9 @@ python app.py
 
 4. Open:
 
-**http://127.0.0.1:8091**
+**http://localhost:5000**
 
-The new application port is **8091**.
+The new application port is **5000**.
 
 ## Demo OTP
 
