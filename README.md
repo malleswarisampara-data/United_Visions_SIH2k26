@@ -18,8 +18,7 @@ python app.py
 ```
 
 4. Open:
-
-**http://localhost:5000**
+   https://united-visions-sih2k-c6ad2.containers.snapdeploy.app
 
 The new application port is **5000**.
 
